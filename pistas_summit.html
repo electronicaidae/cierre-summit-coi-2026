@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUMMIT COI 2026 · Pistas del Caso</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #060e1c;
+    color: #e0eaf8;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0a1e3d 0%, #0d2a52 100%);
+    border-bottom: 2px solid #1e5a9e;
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .logo-badge {
+    background: #1b4f8a;
+    border: 2px solid #2272b0;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #7ec8ff;
+    text-transform: uppercase;
+  }
+  .header-title { flex: 1; }
+  .header-title h1 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #d4e8ff;
+    letter-spacing: 0.5px;
+  }
+  .header-title p {
+    font-size: 12px;
+    color: #6a90be;
+    margin-top: 2px;
+  }
+  .user-badge {
+    background: #0d2340;
+    border: 1px solid #2272b0;
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: #7ec8ff;
+    display: none;
+  }
+
+  /* ── LOGIN ── */
+  #login-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 80px);
+    padding: 40px 20px;
+  }
+  .login-box {
+    background: #0a1e3d;
+    border: 1px solid #1e5a9e;
+    border-radius: 16px;
+    padding: 48px 40px;
+    width: 100%;
+    max-width: 440px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .login-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
+  .login-box h2 {
+    font-size: 22px;
+    color: #d4e8ff;
+    margin-bottom: 8px;
+  }
+  .login-box p {
+    font-size: 13px;
+    color: #6a90be;
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+  .login-box input {
+    width: 100%;
+    padding: 13px 16px;
+    background: #060e1c;
+    border: 1px solid #1e5a9e;
+    border-radius: 8px;
+    color: #e0eaf8;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s;
+    margin-bottom: 14px;
+  }
+  .login-box input:focus { border-color: #2272b0; }
+  .login-box button {
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, #1b4f8a, #2272b0);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: opacity .2s;
+  }
+  .login-box button:hover { opacity: .9; }
+  .login-error {
+    background: #3a0e0e;
+    border: 1px solid #8b1a1a;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #ff9090;
+    margin-top: 14px;
+    display: none;
+    text-align: left;
+  }
+
+  /* ── PISTAS GRID ── */
+  #pistas-screen { display: none; padding: 32px; }
+  .pistas-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .pistas-header h2 {
+    font-size: 20px;
+    color: #d4e8ff;
+    margin-bottom: 6px;
+  }
+  .pistas-header p { font-size: 13px; color: #6a90be; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 24px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* ── PISTA CARD ── */
+  .card {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #1e3a6a;
+    background: #0a1828;
+    transition: box-shadow .2s;
+  }
+  .card:hover { box-shadow: 0 8px 32px rgba(0,0,0,.4); }
+
+  .card-header {
+    padding: 16px 20px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #142a4e;
+  }
+  .pista-num {
+    background: #1b4f8a;
+    border-radius: 8px;
+    width: 38px; height: 38px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800;
+    color: #7ec8ff;
+    flex-shrink: 0;
+  }
+  .card-meta { flex: 1; }
+  .card-meta strong {
+    display: block;
+    font-size: 14px;
+    color: #c8deff;
+    margin-bottom: 2px;
+  }
+  .card-meta span {
+    font-size: 11px;
+    color: #5a7eae;
+  }
+  .lock-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  /* Unlocked */
+  .card.unlocked { border-color: #1e6a3a; }
+  .card.unlocked .card-header { background: linear-gradient(135deg, #0a2a18, #0d3320); }
+  .card.unlocked .pista-num { background: #1a5c30; color: #5ddc8a; }
+
+  /* Locked */
+  .card.locked { border-color: #1e3a6a; opacity: .7; }
+  .card.locked .card-header { background: linear-gradient(135deg, #0a1828, #0d2040); }
+
+  .card-body { padding: 20px; }
+
+  /* Unlocked body */
+  .clue-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #0d2a18;
+    border: 1px solid #1e5a30;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: #4dcc7a;
+    font-weight: 600;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .clue-text {
+    font-size: 13.5px;
+    color: #b8d0ee;
+    line-height: 1.7;
+  }
+
+  /* Locked body */
+  .locked-msg {
+    text-align: center;
+    padding: 20px 0;
+  }
+  .locked-msg .big-lock { font-size: 36px; margin-bottom: 10px; }
+  .locked-msg p {
+    font-size: 13px;
+    color: #4a6a9e;
+    line-height: 1.5;
+  }
+  .locked-msg .score-hint {
+    display: inline-block;
+    margin-top: 10px;
+    background: #0a1828;
+    border: 1px solid #1e3a6a;
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 11px;
+    color: #4a6a9e;
+  }
+
+  /* Admin tag */
+  .admin-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #2a1a00;
+    border: 1px solid #7a4a00;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 11px;
+    color: #ffaa33;
+    margin-left: 10px;
+  }
+
+  /* Logout */
+  .logout-btn {
+    display: none;
+    margin: 28px auto 0;
+    padding: 8px 22px;
+    background: transparent;
+    border: 1px solid #1e3a6a;
+    border-radius: 8px;
+    color: #5a7eae;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .logout-btn:hover { border-color: #2272b0; color: #7ec8ff; }
+  #pistas-screen .logout-btn { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-badge">CONTROLDOC®</div>
+  <div class="header-title">
+    <h1>SUMMIT COI 2026 · Concurso del Caso</h1>
+    <p>Control Online Internacional · Acceso por correo corporativo</p>
+  </div>
+  <div class="user-badge" id="user-badge">👤 <span id="badge-email"></span></div>
+</header>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-icon">🔐</div>
+    <h2>Acceso a Pistas</h2>
+    <p>Ingresa tu correo corporativo para ver las pistas que desbloqueaste durante el SUMMIT COI 2026.</p>
+    <input type="email" id="email-input" placeholder="tucorreo@controlonlineinternational.com"
+           onkeydown="if(event.key==='Enter') login()">
+    <button onclick="login()">Ingresar →</button>
+    <div class="login-error" id="login-error">
+      ⚠️ Correo no encontrado en el registro de participantes. Verifica que sea tu correo corporativo registrado en el formulario.
+    </div>
+  </div>
+</div>
+
+<!-- PISTAS -->
+<div id="pistas-screen">
+  <div class="pistas-header">
+    <h2>Tus Pistas Desbloqueadas</h2>
+    <p>Las pistas verdes son las que superaste con +70% en el cuestionario correspondiente.</p>
+  </div>
+  <div class="grid" id="pistas-grid"></div>
+  <button class="logout-btn" onclick="logout()">← Cambiar correo</button>
+</div>
+
+<script>
+// ── ACCESS DATABASE ──────────────────────────────────────────────
+const ADMINS = [
+  'felipe.mosquera@controlonlineinternational.com',
+  'juan.santos@controlonlineinternational.com',
+  'kmdesarrollo@controlonlineinternational.com'
+];
+
+const ACCESS = {
+  1: [
+    'diana.hurtado@controlonlineinternational.com',
+    'nathaly.ferrer@controlonlineinternational.com',
+    'walter.coronel@controlonlineinternational.com',
+    'juan.barreto@controlonlineinternational.com',
+    'giovanny.ramos@controlonlineinternational.com',
+    'juan.santos@controlonlineinternational.com',
+    'diego.diaz@controlonlineinternational.com',
+    'daniela.orjuela@controlonlineinternational.com',
+    'andres.ariza@controlonlineinternational.com',
+    'taniatrujillo@controlonlineinternational.com',
+    'neyder.tenza@controlonlineinternational.com',
+    'juan.castano@controlonlineinternational.com',
+    'cristian.salazar@controlonlineinternational.com',
+    'cmrmont_@hotmail.com',
+    'jenny.garzon@controlonlineinternational.com',
+    'diana.leon@controlonlineinternational.com',
+    'john.patino@controlonlineinternational.com',
+    'mario.godoy@controlonlineinternational.com',
+    'meifer.rodriguez@controlonlineinternational.com',
+    'lizeth.prado@controlonlineinternational.com',
+    'david.cardenas@controlonlineinternational.com',
+    'gustavo.mora@controlonlineinternational.com'
+  ],
+  2: [
+    'neyder.tenza@controlonlineinternational.com',
+    'diana.hurtado@controlonlineinternational.com',
+    'guillermo.gutierrez@controlonlineinternational.com',
+    'katherine.celis@controlonlineinternational.com',
+    'juan.castano@controlonlineinternational.com',
+    'santiago.delvalle@controlonlineinternational.com',
+    'daniela.orjuela@controlonlineinternational.com',
+    'juan.barreto@controlonlineinternational.com',
+    'cmrmont_@hotmail.com',
+    'jenny.garzon@controlonlineinternational.com',
+    'mario.godoy@controlonlineinternational.com',
+    'john.patino@controlonlineinternational.com',
+    'meifer.rodriguez@controlonlineinternational.com',
+    'jorge.palacio@controlonlineinternational.com',
+    'jose.castellanos@controlonlineinternational.com',
+    'libardo.amesquita@controlonlineinternational.com',
+    'nathaly.ferrer@controlonlineinternational.com',
+    'contactenos@controlonlineinternational.com',
+    'fabian.sanchez@controlonlineinternational.com',
+    'gustavo.mora@controlonlineinternational.com',
+    'jenny.garces@controlonlineinternational.com',
+    'diana.leon@controlonlineinternational.com',
+    'lizeth.prado@controlonlineinternational.com',
+    'taniatrujillo@controlonlineinternational.com',
+    'jimmy.sarmiento@controlonlineinternational.com',
+    'andres.avila@controlonlineinternational.com',
+    'julio.sanchez@controlonlineinternational.com',
+    'jeisson.cardenas@controlonlineinternational.com',
+    'david.cardenas@controlonlineinternational.com',
+    'julian.rojas@controlonlineinternational.com',
+    'rafael.paez@controlonlineinternational.com',
+    'yeferson.duarte@controlonlineinternational.com'
+  ],
+  3: [
+    'diana.hurtado@controlonlineinternational.com',
+    'diana.hurtado@controlonlineinternatinational.com',
+    'julio.sanchez@controlonlineinternational.com',
+    'john.patino@controlonlineinternational.com',
+    'daniela.orjuela@controlonlineinternational.com',
+    'juan.castano@controlonlineinternational.com',
+    'andres.avila@controlonlineinternational.com',
+    'andres.gaviria@controlonlineinternational.com',
+    'jenny.garces@controlonlineinternational.com',
+    'santiago.delvalle@controlonlineinternational.com',
+    'katherine.celis@controlonlineinternational.com',
+    'juan.parrag@controlonlineinternational.com',
+    'nathaly.ferrer@controlonlineinternational.com',
+    'neyder.tenza@controlonlineinternational.com',
+    'yolanda.vanegas@controlonlineinternational.com',
+    'julian.rojas@controlonlineinternational.com',
+    'javier.penaloza@controlonlineinternational.com',
+    'yeferson.duarte@controlonlineinternational.com',
+    'gustavo.mora@controlonlineinternational.com',
+    'andres.ariza@controlonlineinternational.com',
+    'juan.barreto@controlonlineinternational.com',
+    'guillermo.gutierrez@controlonlineinternational.com',
+    'lizeth.prado@controlonlineinternational.com',
+    'diego.mendez@controlonlineinternational.com',
+    'diego.diaz@controlonlineinternational.com',
+    'michael.gonzalez@controlonlineinternational.com',
+    'hannan.yarba@controlonlineinternational.com'
+  ],
+  4: [
+    'john.patino@controlonlineinternational.com',
+    'diana.hurtado@controlonlineinternational.com',
+    'juan.reyes@controlonlineinternational.com',
+    'jenny.garces@controlonlineinternational.com',
+    'juan.barreto@controlonlineinternational.com',
+    'katherine.celis@controlonlineinternational.com',
+    'diego.mendez@controlonlineinternational.com',
+    'michael.gonzalez@controlonlineinternational.com',
+    'daniela.orjuela@controlonlineinternational.com',
+    'juan.gamboa@controlonlineinternational.com',
+    'nathaly.ferrer@controlonlineinternational.com',
+    'jorge.palacio@controlonlineinternational.com'
+  ]
+};
+
+// Collect all known emails
+const ALL_EMAILS = new Set(ADMINS);
+Object.values(ACCESS).forEach(arr => arr.forEach(e => ALL_EMAILS.add(e)));
+
+// ── PISTA CONTENT ────────────────────────────────────────────────
+const PISTAS = [
+  {
+    num: 1,
+    title: 'Comunicación Efectiva en Equipos',
+    speaker: 'Erick Cepeda',
+    clue: 'Los requerimientos adicionales incorporados durante el desarrollo nunca fueron comunicados formalmente al área de QA, al responsable de infraestructura ni a los usuarios finales. La falta de canales oficiales de comunicación permitió que una decisión técnica local tuviera impacto en la operación completa del cliente. Un proceso formal de comunicación entre áreas hubiera garantizado que todos los interesados conocieran los cambios antes del go-live.'
+  },
+  {
+    num: 2,
+    title: 'Bienestar y Gestión del Estrés Técnico',
+    speaker: 'Leidy Muñoz Medina',
+    clue: 'La ausencia de un plan de capacitación formal no fue solo un olvido técnico. Fue el resultado de un equipo que operó bajo presión de entrega sin protocolos de validación de alistamiento del usuario. El bienestar del equipo técnico y la gestión del tiempo están directamente relacionados con la calidad del producto entregado. Cuando no hay margen para validar, los pasos de verificación se omiten y los errores llegan a producción.'
+  },
+  {
+    num: 3,
+    title: 'Gestión de Proyectos y Servicio al Cliente',
+    speaker: 'Giovanni Serrano',
+    clue: 'El control de cambios, el acta de aprobación de QA, el checklist de liberación a producción y el plan de capacitación son documentos que debieron existir y estar aprobados antes del despliegue. La ausencia de trazabilidad documental permitió que requerimientos no validados llegaran a producción y que la parametrización entre ambientes nunca fuera comparada formalmente. Sin documentación, no hay evidencia de control y no hay posibilidad de auditoría.'
+  },
+  {
+    num: 4,
+    title: 'Ciberseguridad Aplicada al Desarrollo',
+    speaker: 'Carlos Ramírez',
+    clue: 'La cadena de conexión incorrecta en los configmaps es una vulnerabilidad de configuración prevenible. Un procedimiento formal de revisión pre-despliegue —que incluya comparación de variables de entorno, validación de secretos y configmaps entre staging y producción— habría detectado la discrepancia antes del go-live. La seguridad en el ciclo de desarrollo requiere que la configuración sea tratada como código: versionada, revisada y validada.'
+  }
+];
+
+// ── AUTH LOGIC ───────────────────────────────────────────────────
+function login() {
+  const raw = document.getElementById('email-input').value.trim().toLowerCase();
+  const err = document.getElementById('login-error');
+  if (!raw) { err.style.display='block'; return; }
+
+  const isAdmin = ADMINS.includes(raw);
+  if (!isAdmin && !ALL_EMAILS.has(raw)) {
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+  renderPistas(raw, isAdmin);
+}
+
+function logout() {
+  document.getElementById('pistas-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display  = 'flex';
+  document.getElementById('user-badge').style.display    = 'none';
+  document.getElementById('email-input').value = '';
+}
+
+function canAccess(email, pistaNum) {
+  if (ADMINS.includes(email)) return true;
+  return (ACCESS[pistaNum] || []).includes(email);
+}
+
+function renderPistas(email, isAdmin) {
+  document.getElementById('login-screen').style.display  = 'none';
+  document.getElementById('pistas-screen').style.display = 'block';
+  document.getElementById('badge-email').textContent = email;
+  document.getElementById('user-badge').style.display = 'flex';
+
+  const grid = document.getElementById('pistas-grid');
+  grid.innerHTML = '';
+
+  PISTAS.forEach(p => {
+    const ok = canAccess(email, p.num);
+    const card = document.createElement('div');
+    card.className = 'card ' + (ok ? 'unlocked' : 'locked');
+
+    const adminTag = isAdmin ? '<span class="admin-tag">⭐ Administrador</span>' : '';
+
+    card.innerHTML = ok ? `
+      <div class="card-header">
+        <div class="pista-num">${p.num}</div>
+        <div class="card-meta">
+          <strong>Pista ${p.num} · ${p.title}</strong>
+          <span>🎤 ${p.speaker}${adminTag}</span>
+        </div>
+        <span class="lock-icon">🔓</span>
+      </div>
+      <div class="card-body">
+        <div class="clue-badge">🗝 Pista entregada</div>
+        <p class="clue-text">${p.clue}</p>
+      </div>
+    ` : `
+      <div class="card-header">
+        <div class="pista-num">${p.num}</div>
+        <div class="card-meta">
+          <strong>Pista ${p.num} · ${p.title}</strong>
+          <span>🎤 ${p.speaker}</span>
+        </div>
+        <span class="lock-icon">🔒</span>
+      </div>
+      <div class="card-body">
+        <div class="locked-msg">
+          <div class="big-lock">🔒</div>
+          <p>No superaste el 70% en el cuestionario de esta charla.</p>
+          <span class="score-hint">Mínimo requerido: 70 puntos</span>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+</script>
+</body>
+</html>
